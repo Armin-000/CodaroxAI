@@ -1,27 +1,25 @@
 # Codarox AI — React voice chatbot
 
-A polished, Vercel-inspired AI chat interface built with **React + Vite**.
+A polished, responsive AI chat interface built with **React + Vite + Express**.
 
 ## Features
 
-- Clean Vercel/AI-style responsive interface
-- Dark and light themes
 - Streaming AI responses
+- Multi-provider Auto routing with fallback and circuit breaking
+- Google Gemini, Groq, Cloudflare Workers AI and OpenRouter support
 - Markdown and code rendering
-- Browser voice input (English)
-- Browser text-to-speech for assistant replies
-- Full-screen Voice Mode
-- Conversation sidebar
-- Safe backend API proxy: the AI key never ships to the browser
-- Hosted model access through Google Gemini and OpenRouter
-- Resilient Auto routing with provider/model failover and short circuit breaking
-- No local LLM required
+- Image and document input where the selected model supports it
+- Cloudflare Workers AI image generation/editing
+- Browser voice input and text-to-speech
+- Conversation history stored locally in the browser
+- Server-side provider keys; keys never ship to the browser
+- Anonymous public-beta request quotas without login or user accounts
 
 ## Requirements
 
-- Node.js 20+ recommended
+- Node.js 20+
 - Chrome or Edge recommended for browser speech recognition
-- At least one AI provider key: Google Gemini and/or OpenRouter
+- At least one configured AI provider
 
 ## Setup
 
@@ -30,12 +28,15 @@ npm install
 cp .env.example .env
 ```
 
-Open `.env` and add at least one provider key. For the full Auto route, configure both:
+Add the provider keys you want to use. Auto mode simply skips providers that are not configured.
 
 ```env
 GEMINI_API_KEY=...
-OPENROUTER_API_KEY=sk-or-v1-...
-OPENROUTER_MODEL=inclusionai/ling-3.0-flash-vl:free
+GROQ_API_KEY=...
+OPENROUTER_API_KEY=...
+
+CLOUDFLARE_ACCOUNT_ID=...
+CLOUDFLARE_API_TOKEN=...
 ```
 
 Start development:
@@ -44,82 +45,89 @@ Start development:
 npm run dev
 ```
 
-Open:
-
-```text
-http://localhost:5173
-```
-
-The API runs at:
-
-```text
-http://localhost:8787
-```
+Frontend: `http://localhost:5173`
+API: `http://localhost:8787`
 
 ## Production
 
-Build the React frontend:
-
 ```bash
 npm run build
-```
-
-Then start the Node server:
-
-```bash
 npm start
 ```
 
-The Express server automatically serves `dist/` when the build exists.
+The Express server serves `dist/` when the production build exists.
 
-## Notes about voice
+## Auto routing
 
-Speech input uses the browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`).
-This works best in Chromium browsers such as Chrome and Edge.
+When the matching credentials are configured, Auto mode currently tries compatible routes in this order:
 
-Assistant speech uses the browser's built-in `speechSynthesis` API, so it does not require a paid TTS API.
+1. `gemini-3.8-flash` — Google
+2. `gemini-3.5-flash-lite` — Google
+3. `openai/gpt-oss-20b` — Groq
+4. `qwen/qwen3.8-27b` — Groq (used when vision is needed or as another fallback)
+5. `inclusionai/ling-3.0-flash-vl:free` — OpenRouter
+6. `openrouter/free` — OpenRouter
+7. `@cf/openai/gpt-oss-20b` — Cloudflare Workers AI (last-resort text fallback)
 
-## AI routing
+Text-only candidates are skipped automatically when the request contains visual input. A `429`, transient `5xx`, provider outage, or an open circuit can move Auto to the next compatible route. Configuration errors temporarily open that route's circuit instead of repeatedly calling it.
 
-The model picker controls manual model selection. In **Auto** mode, chat requests are routed in this order when the corresponding provider key is configured:
-
-1. `gemini-3.8-flash`
-2. `gemini-3.5-flash-lite`
-3. `inclusionai/ling-3.0-flash-vl:free`
-4. `openrouter/free`
-
-Transient `5xx` failures receive at most one short backend retry. `429` rate limits immediately move to the next Auto candidate instead of repeatedly hitting the same route. Repeated provider failures temporarily open an in-memory circuit breaker so subsequent requests can reach a healthy route faster. Frontend-level duplicate retries are intentionally disabled.
-
-`OPENROUTER_MODEL` is still used by auxiliary OpenRouter features such as title generation; chat model selection comes from the model picker / Auto router.
-
-
-## Conversation context meter
-
-The sidebar shows the real token usage reported by OpenRouter after each streamed response.
-The backend requests in-stream usage accounting with `usage: { include: true }`.
-
-Default UI safety thresholds:
-
-- 80%: warning
-- 90%: danger
-- 95%: new messages are stopped and Codarox AI asks the user to open a New chat
-
-The hard stop intentionally leaves a small safety reserve for message formatting and the next prompt.
-The context safety limit is configured with:
+The Groq models can be overridden with:
 
 ```env
-CONTEXT_LIMIT=262144
+GROQ_PRIMARY_MODEL=qwen/qwen3.8-27b
+GROQ_SECONDARY_MODEL=openai/gpt-oss-20b
 ```
 
-This is separate from OpenRouter's daily free-request quota. Opening a New chat resets conversation context, not the account's daily request allowance.
+The Cloudflare text fallback can be changed with:
 
+```env
+CLOUDFLARE_TEXT_MODEL=@cf/openai/gpt-oss-20b
+```
 
-## v6 performance changes
+## Public beta quota
 
-- Token meter remains enabled using OpenRouter's returned usage data.
-- Only the latest 24 user/assistant messages are sent to the model; full history is still stored and visible in the UI.
-- OpenRouter provider routing is sorted by throughput for faster streaming.
-- The very large Nemotron 3 Ultra fallback was replaced with same-model provider fallback (free).
-- Assistant responses are capped at 2048 output tokens per request to avoid unexpectedly long generations.
+Codarox assigns each browser an anonymous HttpOnly visitor cookie. Chat quota is enforced by the Express backend, not by localStorage.
 
-The context meter now represents the **active context actually sent to the model**, which is the meaningful number for model limits.
+Default limits:
+
+```env
+PUBLIC_QUOTA_WINDOW_HOURS=24
+PUBLIC_CHAT_LIMIT=20
+PUBLIC_CHAT_BURST_LIMIT=5
+PUBLIC_CHAT_BURST_WINDOW_SECONDS=60
+PUBLIC_IMAGE_LIMIT=5
+PUBLIC_IMAGE_BURST_LIMIT=2
+PUBLIC_IMAGE_BURST_WINDOW_SECONDS=60
+```
+
+A chat request is counted only after an AI route succeeds. Provider failures, rate limits and unavailable routes do not consume the visitor's quota. Internal provider fallback attempts also do not count as extra user requests.
+
+Quota state is persisted under `.data/` on a single Node server and that directory is ignored by Git.
+
+Optional IP-level abuse protection is disabled by default because deployments behind a reverse proxy must first expose a trustworthy client IP. If your production setup has one trusted reverse proxy:
+
+```env
+TRUST_PROXY=1
+PUBLIC_IP_CHAT_LIMIT=100
+PUBLIC_IP_IMAGE_LIMIT=25
+```
+
+The visitor cookie is intentionally anonymous. Clearing browser cookies creates a new anonymous visitor, so the optional IP layer is the stronger abuse-control layer when correctly configured.
+
+## Provider limits
+
+The Codarox quota and provider quotas are separate. For example, a visitor can have requests remaining while a specific provider is temporarily rate-limited. Auto routing exists so Codarox can continue on another configured provider when possible.
+
+## Context meter
+
+The UI displays usage returned by the provider after streamed responses. Model context limits vary by selected/runtime model. The UI warning thresholds remain:
+
+- 80% warning
+- 90% danger
+- 95% hard stop for the current conversation
+
+Only the latest 24 user/assistant messages are sent to the backend model adapter; full local history remains visible in the UI.
+
+## Voice
+
+Speech input uses the browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`). Assistant speech uses the browser `speechSynthesis` API and does not require a paid TTS provider.

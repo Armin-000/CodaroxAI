@@ -102,13 +102,9 @@ export function Sidebar() {
 
           <div className="quota-summary-card quota-summary-simple">
             <div className="quota-summary-row">
-              <span className="quota-summary-title">OpenRouter</span>
+              <span className="quota-summary-title">Public beta</span>
               <span className="quota-summary-plan">
-                {app.openRouterStatus.loading
-                  ? "Checking…"
-                  : app.openRouterStatus.ok
-                    ? app.openRouterStatus.isFreeTier ? "Free tier" : "Active"
-                    : "Unavailable"}
+                {app.requestUsage.count} / {app.requestUsage.limit} chats
               </span>
             </div>
           </div>
@@ -178,7 +174,12 @@ export function Sidebar() {
             >
               <Settings2 size={20} />
             </button>
-            <div className="dock-quota" data-tooltip={`Local requests today: ${app.requestUsage.count}`}>{app.requestUsage.count}</div>
+            <div
+              className="dock-quota"
+              data-tooltip={`Public beta chats: ${app.requestUsage.count} / ${app.requestUsage.limit}`}
+            >
+              {app.requestUsage.count}/{app.requestUsage.limit}
+            </div>
             <div className={`dock-context ${app.contextState}`} data-tooltip={`Active context ${Math.round(app.contextPercent)}%`}><span>{Math.round(app.contextPercent)}%</span></div>
           </div>
         </aside>

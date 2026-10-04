@@ -56,7 +56,7 @@ export const DEFAULT_SETTINGS = {
   voiceShowTranscript: true,
   voiceReadCode: false,
   voiceSkipUrls: true,
-  dailyRequestLimit: 50,
+  dailyRequestLimit: 20,
 };
 
 export const ATTACHMENT_LIMITS = {

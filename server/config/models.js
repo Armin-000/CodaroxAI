@@ -1,3 +1,5 @@
+import { env } from "./env.js";
+
 export const MODEL_CONFIG = Object.freeze({
   auto: {
     id: "auto",
@@ -17,6 +19,30 @@ export const MODEL_CONFIG = Object.freeze({
     upstreamModel: "gemini-3.5-flash-lite",
     contextLimit: 1_048_576,
     multimodal: true,
+  },
+  "groq-qwen-3.8-27b": {
+    id: "groq-qwen-3.8-27b",
+    provider: "groq",
+    upstreamModel: env.groqPrimaryModel,
+    contextLimit: 131_072,
+    maxOutputTokens: 16_384,
+    multimodal: true,
+  },
+  "groq-gpt-oss-20b": {
+    id: "groq-gpt-oss-20b",
+    provider: "groq",
+    upstreamModel: env.groqSecondaryModel,
+    contextLimit: 131_072,
+    maxOutputTokens: 32_768,
+    textOnly: true,
+  },
+  "cloudflare-gpt-oss-20b": {
+    id: "cloudflare-gpt-oss-20b",
+    provider: "cloudflare",
+    upstreamModel: env.cloudflareTextModel,
+    contextLimit: 128_000,
+    maxOutputTokens: 8_192,
+    textOnly: true,
   },
   "ling-3.0-flash-vl": {
     id: "ling-3.0-flash-vl",

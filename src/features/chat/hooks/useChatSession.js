@@ -5,7 +5,6 @@ import {
   CONTEXT_WARNING_AT,
   DEFAULT_CONTEXT_LIMIT,
   INITIAL_MESSAGE,
-  STORAGE_KEYS,
 } from "../../../config/constants.js";
 import { emptyContextUsage } from "../../../lib/context.js";
 import { friendlyError } from "../../../lib/errors.js";
@@ -19,7 +18,7 @@ import {
   getConversationReplayStatus,
   mergeDocuments,
 } from "../../../lib/messages.js";
-import { loadRequestUsage, localDayKey, sanitizeMessageForStorage } from "../../../lib/storage.js";
+import { sanitizeMessageForStorage } from "../../../lib/storage.js";
 import { deleteGeneratedImages, getGeneratedImage, putGeneratedImage } from "../../../lib/imageStore.js";
 import { prepareImageReference } from "../../../lib/imageResize.js";
 import { modelSupportsVision } from "../../models/modelCatalog.js";
@@ -61,7 +60,14 @@ export function useChatSession({
   const [activeTitle, setActiveTitle] = useState("New conversation");
   const [activeHistoryId, setActiveHistoryId] = useState(null);
   const [contextUsage, setContextUsage] = useState(emptyContextUsage);
-  const [requestUsage, setRequestUsage] = useState(loadRequestUsage);
+  const [requestUsage, setRequestUsage] = useState({
+    count: 0,
+    used: 0,
+    limit: 20,
+    remaining: 20,
+    resetAt: null,
+    windowHours: 24,
+  });
 
   const scrollRef = useRef(null);
   const textareaRef = useRef(null);
@@ -105,8 +111,20 @@ export function useChatSession({
         : "normal";
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.requests, JSON.stringify(requestUsage));
-  }, [requestUsage]);
+    let cancelled = false;
+
+    fetch("/api/quota", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled || !data?.quota?.chat) return;
+        applyChatQuota(data.quota.chat);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const registry = new Map();
@@ -164,11 +182,18 @@ export function useChatSession({
 
   useEffect(() => () => abortRef.current?.abort?.(), []);
 
-  function incrementRequestCount() {
-    const today = localDayKey();
-    setRequestUsage((current) => current.date !== today
-      ? { date: today, count: 1 }
-      : { date: today, count: current.count + 1 });
+  function applyChatQuota(quota) {
+    if (!quota || typeof quota !== "object") return;
+    const used = Math.max(0, Number(quota.used ?? quota.count ?? 0));
+    const limit = Math.max(0, Number(quota.limit ?? 20));
+    setRequestUsage({
+      count: used,
+      used,
+      limit,
+      remaining: Math.max(0, Number(quota.remaining ?? (limit - used))),
+      resetAt: quota.resetAt || null,
+      windowHours: Math.max(1, Number(quota.windowHours || 24)),
+    });
   }
 
   function resetChat() {
@@ -332,8 +357,6 @@ export function useChatSession({
     setStreaming(true);
     const controller = new AbortController();
     abortRef.current = controller;
-    incrementRequestCount();
-
     try {
       const payloadMessages = apiPayloadMessages(conversation);
       if (hiddenInstruction) payloadMessages.push({ role: "user", content: hiddenInstruction, attachments: [] });
@@ -365,6 +388,8 @@ export function useChatSession({
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
+
+        if (data?.quota) applyChatQuota(data.quota);
 
         const info = friendlyError(
           response.status,
@@ -423,6 +448,7 @@ export function useChatSession({
 
         if (event.type === "done") {
           finishReason = event.finishReason || null;
+          if (event.quota) applyChatQuota(event.quota);
 
           setMessages((current) => current.map((message) =>
             message.id === targetId
@@ -438,6 +464,7 @@ export function useChatSession({
         }
 
         if (event.type === "error") {
+          if (event.quota) applyChatQuota(event.quota);
           streamError = event.message || "The provider interrupted the response.";
         }
       };
@@ -525,8 +552,6 @@ export function useChatSession({
       new AbortController();
 
     abortRef.current = controller;
-
-    incrementRequestCount();
 
     try {
       const response =
@@ -721,7 +746,6 @@ export function useChatSession({
   async function maybeGenerateAITitle(firstUserText, conversationId) {
     if (!settings.aiTitles || !firstUserText || firstResponseTitledRef.current.has(conversationId)) return;
     firstResponseTitledRef.current.add(conversationId);
-    incrementRequestCount();
     try {
       const response = await fetch("/api/title", {
         method: "POST",

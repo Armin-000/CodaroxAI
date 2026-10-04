@@ -1773,6 +1773,23 @@ function AccountPanel({ app }) {
       <div className="settings-info-row">
         <span className="settings-row-copy">
           <strong>
+            AI processing
+          </strong>
+
+          <small>
+            Messages and attached content may be sent to the configured AI provider that handles the request. Conversation history remains stored locally in this browser.
+          </small>
+        </span>
+
+        <span className="settings-pill">
+          Provider routed
+        </span>
+      </div>
+
+
+      <div className="settings-info-row">
+        <span className="settings-row-copy">
+          <strong>
             Export data
           </strong>
 
@@ -1820,7 +1837,7 @@ function AccountPanel({ app }) {
           </strong>
 
           <small>
-            Erase local conversations, preferences, usage data and generated image cache, then restore defaults.
+            Erase local conversations, preferences and generated image cache, then restore defaults. Public beta server quota is not reset.
           </small>
         </span>
 
@@ -2031,7 +2048,7 @@ function AdvancedPanel({ app }) {
           <span className="settings-row-copy">
             <strong>Automatic failover</strong>
             <small>
-              Auto mode can move across configured Google and OpenRouter routes when a route is unavailable.
+              Auto mode can move across configured Google, Groq, Cloudflare and OpenRouter routes when a route is unavailable.
             </small>
           </span>
 

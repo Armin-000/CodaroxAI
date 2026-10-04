@@ -12,6 +12,20 @@ export function friendlyError(status, message = "") {
   }
 
   if (status === 429) {
+    const publicQuota =
+      lowered.includes("public beta") ||
+      lowered.includes("request limit for this") ||
+      lowered.includes("network has reached");
+
+    if (publicQuota) {
+      return {
+        code: "public_quota_exceeded",
+        title: "Public beta limit reached",
+        message: message || "Your public beta request limit has been reached. Try again after the quota resets.",
+        retryable: false,
+      };
+    }
+
     const dailyLimit =
       lowered.includes("free allocation") ||
       lowered.includes("10,000") ||

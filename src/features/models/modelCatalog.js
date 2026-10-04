@@ -10,7 +10,7 @@ export const MODEL_OPTIONS = [
     supportsVision: true,
     bestFor: "Everyday use",
     description:
-      "Routes across Gemini and OpenRouter automatically, with resilient fallback when a provider is busy or unavailable.",
+      "Routes across Google, Groq, Cloudflare and OpenRouter automatically, with resilient fallback when a provider is busy or unavailable.",
     badge: "Recommended",
   },
   {
@@ -40,6 +40,48 @@ export const MODEL_OPTIONS = [
     description:
       "Fast, efficient Gemini model suited to routine tasks and higher-volume usage.",
     badge: "Fast",
+  },
+  {
+    value: "groq-qwen-3.8-27b",
+    shortLabel: "Qwen 3.8",
+    label: "Qwen 3.8 27B",
+    provider: "Groq",
+    contextTokens: 131_072,
+    contextLabel: "131K",
+    inputs: "Text, images",
+    supportsVision: true,
+    bestFor: "Fast multimodal chat",
+    description:
+      "Fast Groq-hosted multimodal model used as an independent fallback pool in Auto mode.",
+    badge: "Fast",
+  },
+  {
+    value: "groq-gpt-oss-20b",
+    shortLabel: "GPT-OSS 20B",
+    label: "GPT-OSS 20B",
+    provider: "Groq",
+    contextTokens: 131_072,
+    contextLabel: "131K",
+    inputs: "Text",
+    supportsVision: false,
+    bestFor: "Fast text and coding",
+    description:
+      "Production Groq text model with a separate provider quota from Gemini and OpenRouter.",
+    badge: "Fast",
+  },
+  {
+    value: "cloudflare-gpt-oss-20b",
+    shortLabel: "CF GPT-OSS",
+    label: "GPT-OSS 20B — Workers AI",
+    provider: "Cloudflare",
+    contextTokens: 128_000,
+    contextLabel: "128K",
+    inputs: "Text",
+    supportsVision: false,
+    bestFor: "Resilient text fallback",
+    description:
+      "Cloudflare Workers AI text fallback using the same Cloudflare account as image generation.",
+    badge: "Fallback",
   },
   {
     value: "ling-3.0-flash-vl",
@@ -83,6 +125,12 @@ export function getModelOption(value) {
 const RUNTIME_MODEL_ALIASES = new Map([
   ["gemini-3.8-flash", "gemini-3.8-flash"],
   ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite"],
+  ["qwen/qwen3.8-27b", "groq-qwen-3.8-27b"],
+  ["groq-qwen-3.8-27b", "groq-qwen-3.8-27b"],
+  ["openai/gpt-oss-20b", "groq-gpt-oss-20b"],
+  ["groq-gpt-oss-20b", "groq-gpt-oss-20b"],
+  ["@cf/openai/gpt-oss-20b", "cloudflare-gpt-oss-20b"],
+  ["cloudflare-gpt-oss-20b", "cloudflare-gpt-oss-20b"],
   ["inclusionai/ling-3.0-flash-vl:free", "ling-3.0-flash-vl"],
   ["ling-3.0-flash-vl", "ling-3.0-flash-vl"],
   ["nvidia/nemotron-3-ultra-550b-a55b:free", "nemotron-3-ultra"],

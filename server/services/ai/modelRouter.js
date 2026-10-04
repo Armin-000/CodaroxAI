@@ -7,6 +7,8 @@ import {
 } from "../language/croatianNormalizer.js";
 import { streamGemini } from "./providers/gemini.provider.js";
 import { streamOpenRouter } from "./providers/openrouter.provider.js";
+import { streamGroq } from "./providers/groq.provider.js";
+import { streamCloudflareText } from "./providers/cloudflare-text.provider.js";
 import {
   getCircuitState,
   providerCircuitKey,
@@ -18,8 +20,11 @@ import {
 const AUTO_ROUTE = Object.freeze([
   { provider: "google", modelId: "gemini-3.8-flash" },
   { provider: "google", modelId: "gemini-3.5-flash-lite" },
+  { provider: "groq", modelId: "groq-gpt-oss-20b" },
+  { provider: "groq", modelId: "groq-qwen-3.8-27b" },
   { provider: "openrouter", modelId: "ling-3.0-flash-vl" },
   { provider: "openrouter", modelId: "openrouter-free" },
+  { provider: "cloudflare", modelId: "cloudflare-gpt-oss-20b" },
 ]);
 
 function selectedChoice(body) {
@@ -36,23 +41,50 @@ function croatianPolicy(body) {
 
 function providerConfigured(provider) {
   if (provider === "google") return Boolean(env.geminiApiKey);
+  if (provider === "groq") return Boolean(env.groqApiKey);
+  if (provider === "cloudflare") return Boolean(env.cloudflareAccountId && env.cloudflareApiToken);
   if (provider === "openrouter") return Boolean(env.openRouterApiKey);
   return false;
 }
 
 function providerLabel(provider) {
-  return provider === "google" ? "Google" : "OpenRouter";
+  if (provider === "google") return "Google";
+  if (provider === "groq") return "Groq";
+  if (provider === "cloudflare") return "Cloudflare Workers AI";
+  return "OpenRouter";
 }
 
 function shortError(value) {
-  return String(value || "Unknown provider error")
-    .replace(/\s+/g, " ")
-    .slice(0, 240);
+  return String(value || "Unknown provider error").replace(/\s+/g, " ").slice(0, 240);
+}
+
+function requestHasVisualInput(body) {
+  const messages = Array.isArray(body?.messages) ? body.messages : [];
+  const documents = Array.isArray(body?.documents) ? body.documents : [];
+
+  for (const message of messages) {
+    if (Array.isArray(message?.attachments)) {
+      if (message.attachments.some((item) => String(item?.mimeType || item?.type || "").startsWith("image/"))) {
+        return true;
+      }
+    }
+    if (Array.isArray(message?.content)) {
+      if (message.content.some((part) => part?.type === "image_url")) return true;
+    }
+  }
+
+  return documents.some((item) => String(item?.mimeType || item?.type || "").startsWith("image/"));
 }
 
 async function runProvider({ provider, body, modelConfig, signal, origin, handlers }) {
   if (provider === "google") {
     return streamGemini({ body, modelConfig, signal, handlers });
+  }
+  if (provider === "groq") {
+    return streamGroq({ body, modelConfig, signal, handlers });
+  }
+  if (provider === "cloudflare") {
+    return streamCloudflareText({ body, modelConfig, signal, handlers });
   }
   return streamOpenRouter({ body, modelConfig, signal, origin, handlers });
 }
@@ -87,13 +119,19 @@ function aggregateAutoFailure(failures) {
 }
 
 async function routeAuto({ body, signal, origin, handlers, requestId }) {
-  const candidates = AUTO_ROUTE.filter((candidate) => providerConfigured(candidate.provider));
+  const needsVision = requestHasVisualInput(body);
+  const candidates = AUTO_ROUTE.filter((candidate) => {
+    if (!providerConfigured(candidate.provider)) return false;
+    const modelConfig = MODEL_CONFIG[candidate.modelId];
+    if (needsVision && modelConfig?.textOnly) return false;
+    return true;
+  });
 
   if (!candidates.length) {
     return {
       ok: false,
       status: 503,
-      error: "No AI provider is configured. Add GEMINI_API_KEY or OPENROUTER_API_KEY.",
+      error: "No compatible AI provider is configured. Add GEMINI_API_KEY, GROQ_API_KEY, Cloudflare credentials or OPENROUTER_API_KEY.",
       unavailable: true,
     };
   }
@@ -158,9 +196,7 @@ async function routeAuto({ body, signal, origin, handlers, requestId }) {
       `failed HTTP ${result.status || 502}: ${shortError(result.error)}`
     );
 
-    if (!shouldAutoFallback(result)) {
-      return result;
-    }
+    if (!shouldAutoFallback(result)) return result;
   }
 
   return aggregateAutoFailure(failures);
@@ -176,6 +212,23 @@ export async function routeChat({ body, signal, origin, handlers, requestId = "n
   if (choice === "auto") {
     result = await routeAuto({ body, signal, origin, handlers, requestId });
     return result.ok ? finalize(result, language, handlers) : result;
+  }
+
+  if (!providerConfigured(requested.provider)) {
+    return {
+      ok: false,
+      status: 503,
+      error: `${providerLabel(requested.provider)} is not configured on this server.`,
+      unavailable: true,
+    };
+  }
+
+  if (requested.textOnly && requestHasVisualInput(body)) {
+    return {
+      ok: false,
+      status: 400,
+      error: "The selected model is text-only. Choose Auto or a vision-capable model for image input.",
+    };
   }
 
   result = await runProvider({
