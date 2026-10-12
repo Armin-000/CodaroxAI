@@ -345,6 +345,13 @@
   width: 28px;
 }
 
+.assistant-avatar-morph {
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: var(--text);
+}
+
 .message-column {
   display: flex;
   min-width: 0;
@@ -768,6 +775,18 @@
 
 .assistant-avatar {
     display: none;
+  }
+
+  /* Preserve the existing mobile layout except while the latest reply is loading. */
+  .assistant-message.morphing-response .assistant-avatar {
+    display: block;
+    top: 0;
+    left: 0;
+  }
+
+  .assistant-message.morphing-response .message-meta {
+    min-height: 24px;
+    padding-left: 34px;
   }
 
 .starter-grid {

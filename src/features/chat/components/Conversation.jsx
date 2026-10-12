@@ -4,6 +4,7 @@ import { useApp } from "../../../app/AppContext.jsx";
 import { Logo } from "../../../components/ui/Logo.jsx";
 import { STARTERS } from "../../../config/constants.js";
 import { MarkdownMessage } from "./MarkdownMessage.jsx";
+import { MorphingAssistantAvatar } from "./MorphingAssistantAvatar.jsx";
 import { RegenerateMenu } from "./RegenerateMenu.jsx";
 import { UserMessageEditor } from "./UserMessageEditor.jsx";
 
@@ -203,11 +204,17 @@ export function Conversation() {
 
               return (
                 <article
-                  className={`message ${message.role === "user" ? "user-message" : "assistant-message"}`}
+                  className={`message ${message.role === "user" ? "user-message" : "assistant-message"}${message.role === "assistant" && isLastAssistant && app.streaming ? " morphing-response" : ""}`}
                   key={message.id}
                 >
                   {message.role === "assistant" && (
-                    <div className="assistant-avatar"><Logo size={24} /></div>
+                    <div className="assistant-avatar">
+                      <MorphingAssistantAvatar
+                        phase={isLastAssistant && app.streaming
+                          ? message.content ? "streaming" : "thinking"
+                          : "complete"}
+                      />
+                    </div>
                   )}
 
                   <div className="message-column">
