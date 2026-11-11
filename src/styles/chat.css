@@ -1,6 +1,15 @@
 /* Codarox AI — chat styles */
 
+/* A dedicated viewport keeps replies clear of the composer in every mode.
+   Floating navigation is positioned against this region, not the full page. */
+.conversation-region {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
 .conversation {
+  height: 100%;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -12,7 +21,7 @@
   width: min(calc(100% - 48px), 760px);
   min-height: 100%;
   margin: 0 auto;
-  padding: 34px 0 120px;
+  padding: 34px 0 32px;
 }
 
 .hero {
@@ -1517,11 +1526,8 @@
   position: absolute;
   z-index: 7;
 
-  bottom:
-    calc(
-      var(--codarox-composer-height, 112px)
-      + 28px
-    );
+  /* The composer is a separate grid row, so no measured offset is needed. */
+  bottom: 20px;
 
   left: 50%;
   display: grid;
@@ -1556,11 +1562,7 @@
     min-width: 0;
   }
   .scroll-to-latest {
-    bottom:
-      calc(
-        var(--codarox-composer-height, 104px)
-        + 18px
-      );
+    bottom: 14px;
   }
 }
 

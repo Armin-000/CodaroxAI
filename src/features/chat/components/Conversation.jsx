@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AlertCircle, ArrowDown, Check, Copy, Download, FileText, Pencil, Plus, RefreshCw, Volume2 } from "lucide-react";
 import { useApp } from "../../../app/AppContext.jsx";
 import { Logo } from "../../../components/ui/Logo.jsx";
@@ -57,113 +57,11 @@ function UserAttachments({ attachments }) {
 export function Conversation() {
   const app = useApp();
 
-  /*
-   * CODAROX_COMPOSER_OFFSET_OBSERVER
-   *
-   * Keep floating conversation controls positioned relative
-   * to the actual composer height instead of a hard-coded
-   * bottom offset.
-   *
-   * This automatically handles:
-   * - multi-line composer input
-   * - attachments
-   * - document mode
-   * - image mode
-   * - compact/comfortable density
-   */
-  useEffect(() => {
-    const conversation =
-      app.scrollRef?.current;
-
-    const main =
-      conversation?.closest(".main");
-
-    const composer =
-      main?.querySelector(
-        ".composer-wrap"
-      );
-
-    if (
-      !main ||
-      !composer
-    ) {
-      return undefined;
-    }
-
-    let frame = 0;
-
-    const updateComposerHeight = () => {
-      if (frame) {
-        window.cancelAnimationFrame(
-          frame
-        );
-      }
-
-      frame =
-        window.requestAnimationFrame(
-          () => {
-            const height =
-              Math.ceil(
-                composer
-                  .getBoundingClientRect()
-                  .height
-              );
-
-            main.style.setProperty(
-              "--codarox-composer-height",
-              height + "px"
-            );
-          }
-        );
-    };
-
-
-    updateComposerHeight();
-
-
-    const observer =
-      typeof ResizeObserver !==
-      "undefined"
-        ? new ResizeObserver(
-            updateComposerHeight
-          )
-        : null;
-
-
-    observer?.observe(composer);
-
-    window.addEventListener(
-      "resize",
-      updateComposerHeight,
-      {
-        passive: true,
-      }
-    );
-
-
-    return () => {
-      observer?.disconnect();
-
-      window.removeEventListener(
-        "resize",
-        updateComposerHeight
-      );
-
-      if (frame) {
-        window.cancelAnimationFrame(
-          frame
-        );
-      }
-
-      main.style.removeProperty(
-        "--codarox-composer-height"
-      );
-    };
-  }, []);
   const [editingMessageId, setEditingMessageId] = useState(null);
   const visibleMessages = app.messages.filter((message) => message.id !== "welcome");
 
   return (
+    <>
     <section
       className="conversation"
       ref={app.scrollRef}
@@ -399,6 +297,7 @@ export function Conversation() {
           </div>
         )}
       </div>
+    </section>
 
       {app.showScrollToLatest && (
         <button
@@ -411,6 +310,6 @@ export function Conversation() {
           <ArrowDown size={17} />
         </button>
       )}
-    </section>
+    </>
   );
 }

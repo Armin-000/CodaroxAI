@@ -118,7 +118,6 @@ textarea:focus-visible {
   display: flex;
   width: 100%;
   height: 100dvh;
-  min-height: 600px;
   background: var(--bg);
 }
 
@@ -149,6 +148,8 @@ kbd {
   display: grid;
   min-width: 0;
   flex: 1;
+  /* The conversation scrolls in the flexible track; the composer owns the
+     intrinsic third track, including Document Mode and attachments. */
   grid-template-rows: 60px minmax(0, 1fr) auto;
   background: var(--panel);
 }

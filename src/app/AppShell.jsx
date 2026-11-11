@@ -10,7 +10,9 @@ export function AppShell() {
       <Sidebar />
       <main className="main">
         <Topbar />
-        <Conversation />
+        <div className="conversation-region">
+          <Conversation />
+        </div>
         <Composer />
       </main>
       <SettingsModal />
