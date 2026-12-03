@@ -1,6 +1,7 @@
 @import "./styles/base.css";
 @import "./styles/navigation.css";
 @import "./styles/chat.css";
+@import "./styles/codarox-home-brand.css";
 @import "./styles/composer.css";
 @import "./styles/settings-shell.css";
 @import "./styles/settings-controls.css";
@@ -8,3 +9,8 @@
 @import "./styles/voice.css";
 @import "./styles/markdown.css";
 @import "./styles/overrides.css";
+@import "./styles/presentations.css";
+
+@import "./styles/upload-files.css";
+
+@import "./styles/forms.css";

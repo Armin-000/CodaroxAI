@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Cpu, MessageSquare, Mic, Palette, Settings, SlidersHorizontal, UserCircle, X, ShieldCheck } from "lucide-react";
 import { useApp } from "../../../app/AppContext.jsx";
+import { Switch } from "../../../components/ui/switch.jsx";
 import { MODEL_OPTIONS, getModelOption } from "../../models/modelCatalog.js";
 
 const VIEW_META = {
@@ -124,8 +125,8 @@ function GeneralPanel({ app }) {
       </label>
 
 
-      <label className="settings-split-row settings-toggle-row">
-        <span className="settings-row-copy">
+      <div className="settings-split-row settings-toggle-row">
+        <label className="settings-row-copy" htmlFor="settings-switch-enter-to-send">
           <strong>
             Enter to send
           </strong>
@@ -133,25 +134,25 @@ function GeneralPanel({ app }) {
           <small>
             Otherwise use Cmd/Ctrl + Enter.
           </small>
-        </span>
+        </label>
 
-        <input
-          type="checkbox"
+        <Switch
+          id="settings-switch-enter-to-send"
           checked={Boolean(
             app.settings.enterToSend
           )}
-          onChange={(event) =>
+          onCheckedChange={(nextChecked) =>
             app.updateSetting(
               "enterToSend",
-              event.target.checked
+              nextChecked
             )
           }
         />
-      </label>
+      </div>
 
 
-      <label className="settings-split-row settings-toggle-row">
-        <span className="settings-row-copy">
+      <div className="settings-split-row settings-toggle-row">
+        <label className="settings-row-copy" htmlFor="settings-switch-restore-last-conversation">
           <strong>
             Restore last conversation
           </strong>
@@ -159,26 +160,26 @@ function GeneralPanel({ app }) {
           <small>
             Reopen your most recently active chat when Codarox starts.
           </small>
-        </span>
+        </label>
 
-        <input
-          type="checkbox"
+        <Switch
+          id="settings-switch-restore-last-conversation"
           checked={
             app.settings.restoreLastConversation !==
             false
           }
-          onChange={(event) =>
+          onCheckedChange={(nextChecked) =>
             app.updateSetting(
               "restoreLastConversation",
-              event.target.checked
+              nextChecked
             )
           }
         />
-      </label>
+      </div>
 
 
-      <label className="settings-split-row settings-toggle-row">
-        <span className="settings-row-copy">
+      <div className="settings-split-row settings-toggle-row">
+        <label className="settings-row-copy" htmlFor="settings-switch-focus-composer-automatically">
           <strong>
             Focus composer automatically
           </strong>
@@ -186,26 +187,26 @@ function GeneralPanel({ app }) {
           <small>
             Place the cursor in the message box when a chat is ready.
           </small>
-        </span>
+        </label>
 
-        <input
-          type="checkbox"
+        <Switch
+          id="settings-switch-focus-composer-automatically"
           checked={
             app.settings.focusComposerAutomatically !==
             false
           }
-          onChange={(event) =>
+          onCheckedChange={(nextChecked) =>
             app.updateSetting(
               "focusComposerAutomatically",
-              event.target.checked
+              nextChecked
             )
           }
         />
-      </label>
+      </div>
 
 
-      <label className="settings-split-row settings-toggle-row">
-        <span className="settings-row-copy">
+      <div className="settings-split-row settings-toggle-row">
+        <label className="settings-row-copy" htmlFor="settings-switch-confirm-before-deleting-chats">
           <strong>
             Confirm before deleting chats
           </strong>
@@ -213,22 +214,22 @@ function GeneralPanel({ app }) {
           <small>
             Ask before permanently removing conversations or clearing history.
           </small>
-        </span>
+        </label>
 
-        <input
-          type="checkbox"
+        <Switch
+          id="settings-switch-confirm-before-deleting-chats"
           checked={
             app.settings.confirmBeforeDelete !==
             false
           }
-          onChange={(event) =>
+          onCheckedChange={(nextChecked) =>
             app.updateSetting(
               "confirmBeforeDelete",
-              event.target.checked
+              nextChecked
             )
           }
         />
-      </label>
+      </div>
 
     </div>
   );
@@ -644,8 +645,8 @@ function ResponsesPanel({ app }) {
       </label>
 
 
-      <label className="settings-split-row settings-toggle-row">
-        <span className="settings-row-copy">
+      <div className="settings-split-row settings-toggle-row">
+        <label className="settings-row-copy" htmlFor="settings-switch-prefer-complete-code">
           <strong>
             Prefer complete code
           </strong>
@@ -653,22 +654,22 @@ function ResponsesPanel({ app }) {
           <small>
             Prefer complete, copy-ready code over isolated fragments when practical.
           </small>
-        </span>
+        </label>
 
-        <input
-          type="checkbox"
+        <Switch
+          id="settings-switch-prefer-complete-code"
           checked={
             app.settings.preferCompleteCode !==
             false
           }
-          onChange={(event) =>
+          onCheckedChange={(nextChecked) =>
             app.updateSetting(
               "preferCompleteCode",
-              event.target.checked
+              nextChecked
             )
           }
         />
-      </label>
+      </div>
 
 
       <label className="settings-textarea-row">
@@ -698,8 +699,8 @@ function ResponsesPanel({ app }) {
       </label>
 
 
-      <label className="settings-split-row settings-toggle-row">
-        <span className="settings-row-copy">
+      <div className="settings-split-row settings-toggle-row">
+        <label className="settings-row-copy" htmlFor="settings-switch-generate-chat-titles">
           <strong>
             Generate chat titles
           </strong>
@@ -707,21 +708,21 @@ function ResponsesPanel({ app }) {
           <small>
             Automatically create descriptive titles for new conversations.
           </small>
-        </span>
+        </label>
 
-        <input
-          type="checkbox"
+        <Switch
+          id="settings-switch-generate-chat-titles"
           checked={
             app.settings.aiTitles
           }
-          onChange={(event) =>
+          onCheckedChange={(nextChecked) =>
             app.updateSetting(
               "aiTitles",
-              event.target.checked
+              nextChecked
             )
           }
         />
-      </label>
+      </div>
 
     </div>
   );
@@ -852,8 +853,8 @@ function VoicePanel({ app }) {
           </select>
         </label>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-live-transcript">
             <strong>
               Live transcript
             </strong>
@@ -861,25 +862,25 @@ function VoicePanel({ app }) {
             <small>
               Show recognized words in Voice Mode while you are speaking.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-live-transcript"
             checked={
               app.settings.voiceShowTranscript !==
               false
             }
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "voiceShowTranscript",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-send-after-speech-ends">
             <strong>
               Send after speech ends
             </strong>
@@ -887,22 +888,22 @@ function VoicePanel({ app }) {
             <small>
               Automatically send the final transcript when Voice Mode detects the end of speech.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-send-after-speech-ends"
             checked={
               app.settings.voiceAutoSend !==
               false
             }
-            onChange={(event) => {
+            onCheckedChange={(nextChecked) => {
               app.updateSetting(
                 "voiceAutoSend",
-                event.target.checked
+                nextChecked
               );
 
               if (
-                !event.target.checked
+                !nextChecked
               ) {
                 app.updateSetting(
                   "voiceHandsFree",
@@ -911,7 +912,7 @@ function VoicePanel({ app }) {
               }
             }}
           />
-        </label>
+        </div>
       </section>
 
 
@@ -1024,8 +1025,8 @@ function VoicePanel({ app }) {
           </select>
         </label>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-speak-responses-automatically">
             <strong>
               Speak responses automatically
             </strong>
@@ -1033,21 +1034,21 @@ function VoicePanel({ app }) {
             <small>
               Read completed AI responses aloud while Voice Mode is open.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-speak-responses-automatically"
             checked={Boolean(
               app.settings.autoSpeak
             )}
-            onChange={(event) => {
+            onCheckedChange={(nextChecked) => {
               app.updateSetting(
                 "autoSpeak",
-                event.target.checked
+                nextChecked
               );
 
               if (
-                !event.target.checked
+                !nextChecked
               ) {
                 app.updateSetting(
                   "voiceHandsFree",
@@ -1056,10 +1057,10 @@ function VoicePanel({ app }) {
               }
             }}
           />
-        </label>
+        </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-read-code-aloud">
             <strong>
               Read code aloud
             </strong>
@@ -1067,24 +1068,24 @@ function VoicePanel({ app }) {
             <small>
               Include fenced code blocks in spoken responses instead of skipping them.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-read-code-aloud"
             checked={Boolean(
               app.settings.voiceReadCode
             )}
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "voiceReadCode",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-skip-urls">
             <strong>
               Skip URLs
             </strong>
@@ -1092,22 +1093,22 @@ function VoicePanel({ app }) {
             <small>
               Avoid reading long web addresses character by character.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-skip-urls"
             checked={
               app.settings.voiceSkipUrls !==
               false
             }
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "voiceSkipUrls",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
 
         <div className="settings-info-row">
           <span className="settings-row-copy">
@@ -1147,8 +1148,8 @@ function VoicePanel({ app }) {
           </small>
         </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-hands-free-mode">
             <strong>
               Hands-free mode
             </strong>
@@ -1156,10 +1157,10 @@ function VoicePanel({ app }) {
             <small>
               After Codarox finishes speaking, automatically listen for your next message.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-hands-free-mode"
             checked={
               Boolean(
                 app.settings
@@ -1170,14 +1171,14 @@ function VoicePanel({ app }) {
             disabled={
               !handsFreeAvailable
             }
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "voiceHandsFree",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
 
         {!handsFreeAvailable && (
           <div className="settings-voice-note">
@@ -1185,8 +1186,8 @@ function VoicePanel({ app }) {
           </div>
         )}
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-stop-playback-when-listening-starts">
             <strong>
               Stop playback when listening starts
             </strong>
@@ -1194,23 +1195,23 @@ function VoicePanel({ app }) {
             <small>
               Immediately stop spoken output when you start a new voice input.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-stop-playback-when-listening-starts"
             checked={
               app.settings
                 .voiceStopPlaybackOnListen !==
               false
             }
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "voiceStopPlaybackOnListen",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
       </section>
 
 
@@ -1975,65 +1976,65 @@ function AdvancedPanel({ app }) {
           </small>
         </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-reduced-motion">
             <strong>Reduced motion</strong>
             <small>
               Minimize interface animations and transitions across Codarox AI.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-reduced-motion"
             checked={Boolean(app.settings.reducedMotion)}
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "reducedMotion",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-show-model-metadata">
             <strong>Show model metadata</strong>
             <small>
               Display the model used next to assistant responses.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-show-model-metadata"
             checked={app.settings.showModelMetadata !== false}
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "showModelMetadata",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
 
-        <label className="settings-split-row settings-toggle-row">
-          <span className="settings-row-copy">
+        <div className="settings-split-row settings-toggle-row">
+          <label className="settings-row-copy" htmlFor="settings-switch-automatic-chat-titles">
             <strong>Automatic chat titles</strong>
             <small>
               Generate a descriptive title for new conversations.
             </small>
-          </span>
+          </label>
 
-          <input
-            type="checkbox"
+          <Switch
+          id="settings-switch-automatic-chat-titles"
             checked={Boolean(app.settings.aiTitles)}
-            onChange={(event) =>
+            onCheckedChange={(nextChecked) =>
               app.updateSetting(
                 "aiTitles",
-                event.target.checked
+                nextChecked
               )
             }
           />
-        </label>
+        </div>
       </section>
 
       <section className="settings-advanced-section">

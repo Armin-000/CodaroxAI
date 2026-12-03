@@ -9,6 +9,8 @@ import { imageRouter } from "./routes/image.routes.js";
 import { providerRouter } from "./routes/provider.routes.js";
 import { titleRouter } from "./routes/title.routes.js";
 import { quotaRouter } from "./routes/quota.routes.js";
+import { presentationRouter } from "./routes/presentation.routes.js";
+import { formRouter } from "./routes/form.routes.js";
 import { ensureVisitorIdentity } from "./services/quota/requestQuota.js";
 
 export function createApp() {
@@ -23,6 +25,8 @@ export function createApp() {
   app.use("/api/images", imageRouter);
   app.use("/api/title", titleRouter);
   app.use("/api/quota", quotaRouter);
+  app.use("/api/presentations", presentationRouter);
+  app.use("/api/forms", formRouter);
   app.use("/api", providerRouter);
 
   const distPath = path.join(env.projectRoot, "dist");

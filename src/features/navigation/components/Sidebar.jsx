@@ -2,7 +2,8 @@ import {
   History,
   MessageSquarePlus,
   PanelLeftClose,
-  PanelLeftOpen,
+  Presentation,
+  ClipboardList,
   Search,
   Settings2,
   X,
@@ -30,6 +31,30 @@ export function Sidebar() {
           <span>New chat</span>
           <kbd>⌘ K</kbd>
         </button>
+
+        <nav className="sidebar-studio-nav" aria-label="Studio">
+          <div className="side-label sidebar-studio-heading">Studio</div>
+        <button
+          type="button"
+          className={`sidebar-studio-link ${app.activeView === "presentations" ? "active" : ""}`}
+          onClick={() => app.navigateTo("presentations")}
+          aria-current={app.activeView === "presentations" ? "page" : undefined}
+        >
+          <Presentation size={17} />
+          <span>Presentations</span>
+        </button>
+
+        <button
+          type="button"
+          className={`sidebar-studio-link sidebar-forms-link ${app.activeView === "forms" ? "active" : ""}`}
+          onClick={() => app.navigateTo("forms")}
+          aria-current={app.activeView === "forms" ? "page" : undefined}
+        >
+          <ClipboardList size={17} />
+          <span>Forms</span>
+        </button>
+
+        </nav>
 
         <div className="side-section">
           <div className="side-label-row">
@@ -104,7 +129,7 @@ export function Sidebar() {
             <div className="quota-summary-row">
               <span className="quota-summary-title">Public beta</span>
               <span className="quota-summary-plan">
-                {app.requestUsage.count} / {app.requestUsage.limit} chats
+                {app.requestUsage.count} / {app.requestUsage.limit} requests
               </span>
             </div>
           </div>
@@ -131,34 +156,55 @@ export function Sidebar() {
       {!app.sidebarOpen && (
         <aside className="sidebar-dock" aria-label="Collapsed sidebar">
           <div className="dock-top">
-            <div className="dock-logo" data-tooltip="Codarox AI"><Logo size={30} /></div>
             <button
               type="button"
-              className="dock-button"
+              className="dock-logo dock-button"
               onClick={() => app.setSidebarOpen(true)}
               data-tooltip="Open sidebar"
               aria-label="Open sidebar"
             >
-              <PanelLeftOpen size={20} />
+              <Logo size={30} />
             </button>
             <div className="dock-separator" />
             <button
               type="button"
-              className={`dock-button ${!app.activeHistoryId && !app.settingsOpen ? "active" : ""}`}
+              className={`dock-button ${!app.activeHistoryId && !app.settingsOpen && app.activeView === "chat" ? "active" : ""}`}
               onClick={app.resetChat}
               data-tooltip="New chat"
               aria-label="New chat"
-              aria-current={!app.activeHistoryId && !app.settingsOpen ? "page" : undefined}
+              aria-current={!app.activeHistoryId && !app.settingsOpen && app.activeView === "chat" ? "page" : undefined}
             >
               <MessageSquarePlus size={20} />
             </button>
+            <nav className="dock-studio-group" aria-label="Studio">
+              <button
+                type="button"
+                className={`dock-button ${app.activeView === "presentations" ? "active" : ""}`}
+                onClick={() => app.navigateTo("presentations")}
+                data-tooltip="Presentations"
+                aria-label="Presentations"
+                aria-current={app.activeView === "presentations" ? "page" : undefined}
+              >
+                <Presentation size={20} />
+              </button>
+              <button
+                type="button"
+                className={`dock-button ${app.activeView === "forms" ? "active" : ""}`}
+                onClick={() => app.navigateTo("forms")}
+                data-tooltip="Forms"
+                aria-label="Forms"
+                aria-current={app.activeView === "forms" ? "page" : undefined}
+              >
+                <ClipboardList size={20} />
+              </button>
+            </nav>
             <button
               type="button"
-              className={`dock-button ${app.activeHistoryId && !app.settingsOpen ? "active" : ""}`}
+              className={`dock-button ${app.activeHistoryId && !app.settingsOpen && app.activeView === "chat" ? "active" : ""}`}
               onClick={() => app.setSidebarOpen(true)}
               data-tooltip="Conversations"
               aria-label="Conversations"
-              aria-current={app.activeHistoryId && !app.settingsOpen ? "page" : undefined}
+              aria-current={app.activeHistoryId && !app.settingsOpen && app.activeView === "chat" ? "page" : undefined}
             >
               <History size={20} />
             </button>
@@ -176,7 +222,7 @@ export function Sidebar() {
             </button>
             <div
               className="dock-quota"
-              data-tooltip={`Public beta chats: ${app.requestUsage.count} / ${app.requestUsage.limit}`}
+              data-tooltip={`Public beta requests: ${app.requestUsage.count} / ${app.requestUsage.limit}`}
             >
               {app.requestUsage.count}/{app.requestUsage.limit}
             </div>

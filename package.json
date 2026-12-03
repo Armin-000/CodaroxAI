@@ -10,13 +10,18 @@
     "build": "vite build",
     "start": "node --env-file=.env server/index.js",
     "check:server": "find server -name '*.js' -print0 | xargs -0 -n1 node --check",
-    "check": "npm run check:server && npm run build"
+    "check": "npm run check:server && npm run build",
+    "test:presentations": "node --test tests/presentations.test.js tests/presentation-jobs.test.js",
+    "test:forms": "node --test tests/forms-schema.test.js tests/forms-jobs.test.js"
   },
   "dependencies": {
     "@fontsource/sora": "^5.3.0",
+    "@radix-ui/react-switch": "1.4.1",
     "express": "^5.1.0",
     "lucide-react": "^0.468.0",
+    "mammoth": "^1.13.0",
     "pdfjs-dist": "^6.3.289",
+    "pptxgenjs": "^4.0.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-markdown": "^10.1.0",

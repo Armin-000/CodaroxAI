@@ -1291,6 +1291,7 @@ export function useChatSession({
     contextPercent,
     contextState,
     requestUsage,
+    applyChatQuota,
     hasUserMessages,
     showScrollToLatest: conversationScroll.showScrollToLatest,
     scrollRef,

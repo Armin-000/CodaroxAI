@@ -1,0 +1,138 @@
+.sidebar-studio-nav { display: grid; gap: 4px; padding: 0 12px 16px; }
+.sidebar-studio-nav .sidebar-studio-link { width: 100%; margin: 0; }
+
+/* Forms Studio reuses the Presentation Studio editor shell and shared rail behavior. */
+.main.main-forms { grid-template-rows: 60px minmax(0, 1fr); }
+.forms-region { min-height: 0; min-width: 0; height: 100%; overflow: hidden; }
+.fs-root { --fs-paper: var(--elevated); height: 100%; min-height: 0; min-width: 0; color: var(--text); overflow: hidden; }
+.fs-root button, .fs-root input, .fs-root textarea, .fs-root select { font-family: inherit; }
+.fs-root button { cursor: pointer; }
+.fs-root button:disabled { cursor: not-allowed; opacity: .42; }
+.fs-root button:focus-visible, .fs-root input:focus-visible, .fs-root textarea:focus-visible, .fs-root select:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.fs-root input, .fs-root textarea, .fs-root select { accent-color: var(--text); }
+.fs-scroll-page { overflow-y: auto; overscroll-behavior: contain; height: 100%; min-height: 0; }
+.fs-home-inner { max-width: 1160px; margin: 0 auto; padding: clamp(30px, 5vw, 75px) clamp(18px, 3.5vw, 46px) 90px; }
+.fs-overline { display: flex; align-items: center; gap: 8px; color: var(--muted-2); font-size: 10px; letter-spacing: .12em; font-weight: 680; }
+.fs-home-heading { display: flex; justify-content: space-between; align-items: start; gap: 24px; margin-bottom: 58px; }
+.fs-home-heading h1 { font-weight: 700; letter-spacing: -.055em; font-size: clamp(30px, 4vw, 44px); margin: 13px 0 11px; line-height: 1.1; }
+.fs-home-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fs-home-heading p { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.7; }
+.fs-primary, .fs-secondary, .fs-danger { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 9px; min-height: 41px; padding: 0 16px; border-radius: 10px; font-size: 11.5px; font-weight: 630; white-space: nowrap; }
+.fs-primary { color: var(--button-text); background: var(--button); border: 1px solid var(--button); }
+.fs-secondary { background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); }
+.fs-secondary:hover:not(:disabled) { background: var(--hover); }
+.fs-danger { color: #be6161; border: 1px solid var(--border-strong); background: transparent; }
+.fs-danger:hover:not(:disabled) { background: var(--hover); }
+.fs-text-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; }
+.fs-text-button:hover:not(:disabled) { color: var(--text); }
+.fs-library-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; margin: 0 0 22px; }
+.fs-library-heading h2 { margin: 0 0 7px; font-size: 19px; letter-spacing: -.03em; }
+.fs-library-heading p, .fs-library-heading > span, .fs-privacy { margin: 0; color: var(--muted-2); font-size: 11px; line-height: 1.6; }
+.fs-privacy { margin-top: 35px; }
+.fs-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 29px 22px; }
+.fs-gallery-card { position: relative; min-width: 0; }
+.fs-gallery-open { width: 100%; border: 0; text-align: left; background: transparent; padding: 0; color: var(--text); }
+.fs-card-cover { height: auto; aspect-ratio: 16 / 10; padding: 19px; overflow: hidden; background: var(--active); display: flex; flex-direction: column; gap: 10px; border-radius: 10px; }
+.fs-card-glyph { width: 35px; height: 35px; display: grid; place-items: center; background: var(--hover); border-radius: 8px; }
+.fs-card-cover > span { font-size: 9px; color: var(--muted); letter-spacing: .14em; }
+.fs-card-cover > strong { font-size: clamp(15px, 1.5vw, 20px); letter-spacing: -.03em; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fs-card-cover > small { font-size: 10.5px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fs-card-details { display: flex; flex-direction: column; gap: 8px; padding: 16px 2px 4px; }
+.fs-card-details strong { font-size: 12px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.fs-card-details span, .fs-card-details small { color: var(--muted-2); font-size: 10px; }
+.fs-card-details small { display: inline-flex; gap: 6px; align-items: center; }
+.fs-card-delete { position: absolute; right: 8px; bottom: 7px; background: transparent; border: 0; border-radius: 7px; color: var(--muted-2); padding: 7px; }
+.fs-card-delete:hover { background: var(--hover); color: var(--text); }
+.fs-empty { min-height: 230px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--muted); }
+.fs-empty strong { color: var(--text); font-size: 15px; }
+.fs-empty p { font-size: 11px; margin: 0; }
+.fs-empty button { background: transparent; border: 1px solid var(--border-strong); border-radius: 9px; padding: 10px 14px; margin-top: 8px; font-size: 11px; }
+.fs-muted { color: var(--muted-2); font-size: 12px; }
+.fs-panel { min-width: 0; }
+.fs-main-setup > label, .fs-field > label { display: block; margin-bottom: 11px; font-size: 12px; font-weight: 630; }
+.fs-main-setup > textarea, .fs-field > input, .fs-field > select, .fs-field > textarea, .fs-option-editor > input { display: block; width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 12px; border-radius: 10px; outline: none; }
+.fs-main-setup > textarea { resize: vertical; min-height: 192px; padding: 16px 17px; line-height: 1.7; }
+.fs-main-setup textarea::placeholder { color: var(--muted-2); }
+.fs-setup-hint, .fs-field > small { display: block; font-size: 10px; color: var(--muted-2); margin-top: 9px; line-height: 1.5; }
+.fs-setup-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.fs-progress-text { color: var(--muted); font-size: 11px; }
+.fs-spinner { animation: fs-turn .8s linear infinite; }
+@keyframes fs-turn { to { transform: rotate(360deg); } }
+.fs-field { margin-bottom: 20px; min-width: 0; }
+.fs-field > select { min-height: 41px; cursor: pointer; }
+.fs-field input[aria-invalid="true"] { border-color: #bb6f6f; }
+.fs-kind-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.fs-kind-list button { min-width: 0; min-height: 74px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.fs-kind-list button.active { border-color: color-mix(in srgb, var(--text) 55%, transparent); background: var(--active); }
+.fs-kind-list strong { font-size: 11px; }
+.fs-kind-list small { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.fs-alert { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 13px; border: 1px solid #a56f6f; border-radius: 9px; background: var(--panel); font-size: 11px; line-height: 1.4; }
+.fs-alert button { flex: none; border: 0; background: transparent; }
+.fs-form-sheet { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; max-width: 780px; margin: 0 auto; }
+.fs-sheet-title { padding: clamp(18px, 4vw, 33px); border-top: 5px solid var(--text); }
+.fs-sheet-title > span { display: block; margin-bottom: 21px; color: var(--muted-2); font-size: 9px; letter-spacing: .1em; }
+.fs-sheet-title h2 { font-size: clamp(21px, 2.6vw, 32px); line-height: 1.25; letter-spacing: -.035em; margin: 0 0 13px; overflow-wrap: anywhere; }
+.fs-sheet-title p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.fs-form-preview { display: flex; flex-direction: column; gap: 12px; padding: 0 clamp(16px, 3vw, 30px) 28px; }
+.fs-preview-question { margin: 0; padding: 20px 0; min-width: 0; border: 0; border-top: 1px solid var(--border); }
+.fs-preview-question legend { display: block; width: 100%; padding: 0; font-size: 13px; font-weight: 630; line-height: 1.5; overflow-wrap: anywhere; }
+.fs-question-number { display: inline-block; margin-right: 13px; font-size: 10px; color: var(--muted-2); }
+.fs-required { color: #c96b6b; margin-left: 5px; }
+.fs-preview-question > p { margin: 6px 0 15px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.fs-preview-question input[type="text"], .fs-preview-question input[type="date"], .fs-preview-question textarea, .fs-preview-question select { margin-top: 14px; display: block; width: 100%; min-width: 0; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); color: var(--text); padding: 11px 12px; font-size: 11px; }
+.fs-preview-question textarea { resize: vertical; }
+.fs-answers-list { display: flex; flex-direction: column; align-items: start; gap: 13px; margin-top: 15px; }
+.fs-answer-option { display: flex; align-items: start; gap: 10px; font-size: 12px; line-height: 1.45; cursor: pointer; }
+.fs-answer-option input { margin-top: 2px; flex: none; }
+.fs-rating { display: flex; margin-top: 15px; gap: 12px; flex-wrap: wrap; }
+.fs-rating label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+.fs-preview-submit { align-self: start; margin-top: 10px; }
+.fs-preview-result { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.fs-required-message { display: block; margin-top: 12px; font-size: 10px; color: #be6161; }
+.fs-invalid legend { color: #be6161; }
+.fs-preview-empty { padding: 20px 0; font-size: 12px; color: var(--muted); }
+.fs-sheet-footnote { padding: 10px 28px 22px; font-size: 10px; line-height: 1.45; color: var(--muted-2); }
+.fs-inspector-header { display: flex; justify-content: space-between; align-items: baseline; gap: 7px; margin: 0 0 24px; }
+.fs-inspector-header small { color: var(--muted-2); letter-spacing: .1em; font-size: 9px; }
+.fs-inspector-header strong { font-size: 13px; }
+.fs-inspector-divider { margin: 19px 0 28px; height: 1px; background: var(--border); }
+.fs-inspector .fs-field { margin-bottom: 18px; }
+.fs-inspector .fs-field textarea { resize: vertical; line-height: 1.5; }
+.fs-checkbox-field { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px; font-size: 11px; cursor: pointer; }
+.fs-option-editor { display: flex; gap: 7px; margin-bottom: 7px; }
+.fs-option-editor > input { flex: 1; }
+.fs-option-editor > button { flex: none; width: 34px; border: 0; border-radius: 8px; background: transparent; }
+.fs-option-editor > button:hover:not(:disabled) { background: var(--hover); }
+.fs-inline-add { display: inline-flex; gap: 5px; align-items: center; padding: 9px 2px; border: 0; background: transparent; font-size: 10px; color: var(--muted); }
+.fs-key-options { display: flex; flex-direction: column; gap: 9px; }
+.fs-key-options label { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+@media (max-width: 1120px) {
+  .fs-inspector-header, .fs-inspector-divider, .fs-inspector > .fs-alert { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .fs-home-heading { flex-direction: column; margin-bottom: 35px; }
+  .fs-gallery { gap: 23px; }
+}
+@media (max-width: 460px) {
+  .fs-home-inner { padding-inline: 16px; }
+  .fs-kind-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fs-card-cover { aspect-ratio: 16 / 9; }
+}
+/* Editor alignment and controls inherit Presentation Studio's grid, rail and history styles. */
+.fs-workspace-label { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.fs-workspace-label span { font-size: 9px; color: var(--muted-2); letter-spacing: .08em; }
+.fs-workspace-label strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 650; }
+.fs-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+.fs-preview-stage .fs-form-sheet { max-width: none; margin-inline: auto; }
+.fs-selected-preview-question { border-left: 2px solid var(--text); padding-left: 12px; margin-left: -14px; }
+@media (max-width: 1120px) {
+  .fs-toolbar-actions { grid-area: export; justify-self: end; }
+}
+@media print {
+  html, body, #root, .app-shell, .main, .forms-region, .fs-root, .fs-workspace, .fs-workspace-body, .fs-preview-stage { overflow: visible; height: auto; min-height: 0; display: block; background: white; color: black; }
+  .sidebar, .sidebar-dock, .topbar, .fs-workspace-header, .fs-question-rail, .fs-inspector, .fs-preview-toolbar, .fs-history-toolbar, .fs-preview-submit, .fs-preview-result { display: none; }
+  .fs-form-sheet { max-width: none; border: 0; border-radius: 0; }
+  .fs-sheet-title { border-top-color: black; }
+  .fs-preview-question { break-inside: avoid; }
+  .fs-form-sheet, .fs-sheet-title h2, .fs-preview-question legend, .fs-answer-option { color: black; }
+}

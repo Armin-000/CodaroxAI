@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { AlertCircle, ArrowDown, Check, Copy, Download, FileText, Pencil, Plus, RefreshCw, Volume2 } from "lucide-react";
+import { AlertCircle, ArrowDown, Check, Copy, Download, FileText, Pencil, RefreshCw, Volume2 } from "lucide-react";
 import { useApp } from "../../../app/AppContext.jsx";
-import { Logo } from "../../../components/ui/Logo.jsx";
-import { STARTERS } from "../../../config/constants.js";
+import { CodaroxHomeBrand } from "./CodaroxHomeBrand.jsx";
 import { MarkdownMessage } from "./MarkdownMessage.jsx";
 import { MorphingAssistantAvatar } from "./MorphingAssistantAvatar.jsx";
 import { RegenerateMenu } from "./RegenerateMenu.jsx";
@@ -70,24 +69,7 @@ export function Conversation() {
     >
       <div className={`conversation-inner ${!app.hasUserMessages ? "empty-state-layout" : ""}`}>
         {!app.hasUserMessages ? (
-          <div className="hero">
-            <div className="hero-icon"><Logo size={28} /></div>
-            <h1>How can I help you today?</h1>
-            <p>Chat, analyze images and documents, write code, and explore ideas.</p>
-            <div className="starter-grid">
-              {STARTERS.map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  onClick={() => app.submitMessage(starter)}
-                  aria-label={`Start prompt: ${starter}`}
-                >
-                  <span className="starter-icon" aria-hidden="true"><Plus size={15} /></span>
-                  <span className="starter-label">{starter}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <CodaroxHomeBrand />
         ) : (
           <div className="message-list">
             {visibleMessages.map((message, index) => {

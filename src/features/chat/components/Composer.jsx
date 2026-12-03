@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { ArrowUp, AudioLines, FileText, Image as ImageIcon, Mic, Plus, Square, X } from "lucide-react";
+import { UploadFilesDialog } from "../../uploads/components/UploadFilesDialog.jsx";
+import { ATTACHMENT_LIMITS } from "../../../config/constants.js";
 import { useApp } from "../../../app/AppContext.jsx";
 import { ModelPicker } from "../../models/components/ModelPicker.jsx";
 import { formatFileSize } from "../../../lib/format.js";
 
 export function Composer() {
   const app = useApp();
+  const [uploadOpen, setUploadOpen] = useState(false);
   return (
     <section className="composer-wrap">
       {app.activeDocuments.length > 0 && (
@@ -113,9 +117,7 @@ export function Composer() {
             <button
               className="tool-button"
               type="button"
-              onClick={() =>
-                app.fileInputRef.current?.click()
-              }
+              onClick={() => setUploadOpen(true)}
               disabled={
                 app.streaming ||
                 app.imageMode
@@ -167,6 +169,17 @@ export function Composer() {
         </div>
       </div>
       <div className="composer-hint">AI can make mistakes. Verify important information.</div>
+      {uploadOpen && (
+        <UploadFilesDialog
+          files={app.attachments}
+          onFilesChange={app.prepareFiles}
+          onFileRemove={app.removeAttachment}
+          onClose={() => setUploadOpen(false)}
+          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.txt,.md,.csv,.json,.js,.jsx,.ts,.tsx,.html,.css,.py,.java,.c,.cpp,.h"
+          helpText="PNG, JPEG, WEBP, GIF, PDF, text and code files."
+          limitText={`Up to ${ATTACHMENT_LIMITS.maxFiles} files · 8 MB each · 16 MB total (text/code max 1 MB).`}
+        />
+      )}
     </section>
   );
 }

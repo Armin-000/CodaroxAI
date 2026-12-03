@@ -1,0 +1,68 @@
+/* Shared file dialog: flat, theme-aware, no shadows or motion effects. */
+.uf-overlay { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.68); }
+.uf-dialog { box-sizing: border-box; width: min(100%, 590px); max-height: min(92dvh, 850px); display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border: 1px solid var(--border-strong); background: var(--panel); color: var(--text); }
+/* The same accessible picker can replace the original Studio source area. */
+.uf-inline { width: 100%; min-width: 0; }
+.uf-inline .uf-dialog { width: 100%; max-height: none; border-radius: 13px; }
+.uf-inline .uf-header { padding: 17px 18px 14px; gap: 11px; }
+.uf-inline .uf-header-icon { width: 39px; height: 39px; border-radius: 10px; }
+.uf-inline .uf-header-icon svg { width: 20px; height: 20px; }
+.uf-inline .uf-header-text h2 { font-size: 15px; margin-top: 1px; }
+.uf-inline .uf-header-text p { font-size: 11px; }
+.uf-inline .uf-main { padding: 0 18px 16px; }
+.uf-inline .uf-dropzone { min-height: 158px; padding: 20px 15px; }
+.uf-inline .uf-drop-icon { width: 27px; height: 27px; margin-bottom: 9px; }
+.uf-inline .uf-dropzone strong { font-size: 12px; }
+.uf-inline .uf-dropzone p { font-size: 10.5px; margin: 4px 0 12px; }
+.uf-inline .uf-browse { min-height: 32px; font-size: 11px; }
+.uf-inline .uf-file-list { max-height: 190px; padding: 9px 18px 13px; }
+.uf-inline .uf-file { padding: 6px 0; }
+.uf-inline .uf-file-type { width: 35px; height: 35px; font-size: 9px; }
+.uf-inline .uf-file-description strong { font-size: 11px; }
+.uf-inline .uf-file-description > span { font-size: 10px; }
+.uf-inline .uf-ready-icon { width: 17px; height: 17px; }
+.uf-header { display: flex; align-items: flex-start; gap: 16px; flex: none; padding: 28px 28px 18px; }
+.uf-header-icon { display: grid; place-items: center; width: 50px; height: 50px; flex: none; border-radius: 13px; background: var(--hover); color: var(--muted); }
+.uf-header-text { flex: 1; min-width: 0; }
+.uf-header-text h2 { margin: 2px 0 5px; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -.025em; }
+.uf-header-text p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.uf-icon-button { display: grid; place-items: center; width: 33px; height: 33px; flex: none; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.uf-icon-button:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.uf-icon-button:disabled { opacity: .45; cursor: default; }
+.uf-icon-button:focus-visible, .uf-browse:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.uf-close { margin: -2px -4px 0 0; }
+.uf-main { padding: 0 28px 25px; }
+.uf-dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 230px; padding: 28px 20px; border-radius: 12px; border: 2px dashed var(--border-strong); background: color-mix(in srgb, var(--panel) 93%, var(--text) 1%); text-align: center; }
+.uf-dropzone-active { border-color: var(--text); background: var(--hover); }
+.uf-drop-icon { margin-bottom: 21px; color: var(--muted); }
+.uf-dropzone strong { font-size: 15px; line-height: 1.4; font-weight: 650; }
+.uf-dropzone p { margin: 7px 0 18px; font-size: 12px; line-height: 1.5; color: var(--muted-2); }
+.uf-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.uf-browse { min-height: 38px; padding: 0 17px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--panel); color: var(--text); font: inherit; font-size: 12px; font-weight: 620; cursor: pointer; }
+.uf-browse:hover:not(:disabled) { background: var(--hover); }
+.uf-browse:disabled { opacity: .5; cursor: default; }
+.uf-limit { margin: 11px 1px 0; color: var(--muted-2); font-size: 11px; line-height: 1.4; }
+.uf-error { margin: 12px 0 0; font-size: 12px; color: #df7f7f; }
+.uf-file-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--border); padding: 15px 28px 20px; }
+.uf-file { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.uf-file-type { display: grid; place-items: center; flex: none; width: 43px; height: 43px; border-radius: 9px; background: var(--hover); color: var(--muted); font-size: 10px; font-weight: 700; }
+.uf-file-description { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.uf-file-description strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 625; }
+.uf-file-description > span { color: var(--muted-2); font-size: 11px; }
+.uf-ready { color: #27945f; font-weight: 620; }
+.uf-ready-icon { flex: none; color: #27945f; }
+.uf-processing { display: flex; gap: 9px; align-items: center; color: var(--muted); padding: 12px 0 6px; font-size: 12px; }
+@media (max-width: 540px) {
+  .uf-overlay { padding: 10px; align-items: center; }
+  .uf-dialog { border-radius: 14px; max-height: 94dvh; }
+  .uf-header { padding: 19px 17px 16px; gap: 11px; }
+  .uf-header-icon { width: 40px; height: 40px; }
+  .uf-header-text h2 { font-size: 18px; }
+  .uf-header-text p { font-size: 11px; }
+  .uf-main { padding: 0 17px 17px; }
+  .uf-dropzone { min-height: 185px; padding: 24px 12px; }
+  .uf-dropzone strong { font-size: 13px; }
+  .uf-dropzone p { font-size: 10px; }
+  .uf-file-list { padding: 12px 17px 16px; }
+  .uf-file { gap: 9px; }
+}

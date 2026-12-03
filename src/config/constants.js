@@ -4,13 +4,6 @@ export const INITIAL_MESSAGE = {
   content: "Hi! I’m Codarox AI. Ask me anything, attach a document, or start Voice Mode.",
 };
 
-export const STARTERS = [
-  "Explain a concept step by step",
-  "Help me debug or write code",
-  "Summarize a document or image",
-  "Draft a professional message",
-];
-
 export const STORAGE_KEYS = {
   history: "codarox-ai-history-v2",
   settings: "codarox-ai-settings-v1",

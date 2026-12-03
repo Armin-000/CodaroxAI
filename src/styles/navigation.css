@@ -1136,3 +1136,26 @@
     pointer-events: auto;
   }
 }
+
+/* Codarox Studio navigation grouping */
+/* Expanded sidebar: use the same visual heading as Conversations. */
+.sidebar .sidebar-studio-nav {
+  margin-top: -12px;
+}
+
+.sidebar .sidebar-studio-nav .sidebar-studio-heading {
+  padding: 5px 9px 4px;
+}
+
+/* Collapsed sidebar: visually group tools without introducing text labels. */
+.dock-studio-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dock-studio-group .dock-button {
+  flex: 0 0 44px;
+}
+

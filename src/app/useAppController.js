@@ -5,15 +5,43 @@ import { useChatSession } from "../features/chat/hooks/useChatSession.js";
 import { useHistory } from "../features/history/hooks/useHistory.js";
 import { useSettings } from "../features/settings/hooks/useSettings.js";
 import { useVoice } from "../features/voice/hooks/useVoice.js";
+import { usePresentationStudio } from "../features/presentations/hooks/usePresentationStudio.js";
+import { useFormsStudio } from "../features/forms/hooks/useFormsStudio.js";
 
 export function useAppController() {
   const settingsState = useSettings();
   const attachmentsState = useAttachments();
+  const presentationStudio = usePresentationStudio();
+  const formsStudio = useFormsStudio();
+  const resolveView = () => window.location.pathname === "/studio/presentations" ? "presentations" : window.location.pathname === "/studio/forms" ? "forms" : "chat";
+  const [activeView, setActiveView] = useState(resolveView);
   const historyState = useHistory();
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (window.matchMedia?.("(max-width: 700px)").matches) return false;
     return localStorage.getItem(STORAGE_KEYS.sidebar) !== "false";
   });
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = resolveView();
+      if (next === "presentations") presentationStudio.goHome();
+      if (next === "forms") formsStudio.goHome();
+      setActiveView(next);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  function navigateTo(view) {
+    // Entering Presentations always opens its library/home, even when the
+    // user clicks the currently active sidebar icon. Chat history is separate.
+    if (view === "presentations") presentationStudio.goHome();
+    if (view === "forms") formsStudio.goHome();
+    const path = view === "presentations" ? "/studio/presentations" : view === "forms" ? "/studio/forms" : "/";
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    setActiveView(view);
+    if (window.matchMedia?.("(max-width: 700px)").matches) setSidebarOpen(false);
+  }
 
   const speakRef = useRef(() => {});
   const voiceStateRef = useRef({ voiceMode: false, voiceEnabled: true });
@@ -33,6 +61,30 @@ export function useAppController() {
       return voice.voiceMode && voice.voiceEnabled && settingsState.settings.autoSpeak;
     },
   });
+
+  // Presentation generation uses the same public AI request quota as chat.
+  // Refresh the shared counter after an outline is successfully created.
+  useEffect(() => {
+    if (presentationStudio.outlineRevision === 0) return;
+    let cancelled = false;
+    fetch("/api/quota", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled && data?.quota?.chat) chatState.applyChatQuota(data.quota.chat);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [presentationStudio.outlineRevision]);
+
+  // Forms and Presentations share the existing public AI chat quota.
+  useEffect(() => {
+    if (formsStudio.revision === 0) return;
+    let cancelled = false;
+    fetch("/api/quota", { cache: "no-store" }).then((response) => response.json()).then((data) => {
+      if (!cancelled && data?.quota?.chat) chatState.applyChatQuota(data.quota.chat);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [formsStudio.revision]);
 
   const voiceState = useVoice({
     settings: settingsState.settings,
@@ -58,6 +110,7 @@ export function useAppController() {
     restoreAttemptedRef.current = true;
 
     const focusComposer = () => {
+      if (window.location.pathname.startsWith("/studio/")) return;
       if (
         settingsState.settings
           .focusComposerAutomatically === false
@@ -175,6 +228,7 @@ export function useAppController() {
   }
 
   function resetChat() {
+    navigateTo("chat");
     voiceState.recognitionRef.current?.abort?.();
 
     chatState.resetChat();
@@ -200,6 +254,7 @@ export function useAppController() {
   }
 
   function openHistory(item) {
+    navigateTo("chat");
     voiceState.recognitionRef.current?.abort?.();
 
     chatState.openHistory(item);
@@ -296,6 +351,10 @@ export function useAppController() {
     ...historyState,
     ...chatState,
     ...voiceState,
+    presentationStudio,
+    formsStudio,
+    activeView,
+    navigateTo,
     sidebarOpen,
     setSidebarOpen,
     resetChat,

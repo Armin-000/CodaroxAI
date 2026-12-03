@@ -1,0 +1,54 @@
+/* Codarox UI Switch — Radix primitive, native accessibility, neutral palette. */
+.cdx-switch-root {
+  --cdx-switch-track-off: #414145;
+  --cdx-switch-track-on: #eeeeee;
+  --cdx-switch-knob-off: #d6d6d9;
+  --cdx-switch-knob-on: #111113;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 28px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cdx-switch-track-off);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-theme="light"] .cdx-switch-root {
+  --cdx-switch-track-off: #dedee2;
+  --cdx-switch-track-on: #171719;
+  --cdx-switch-knob-off: #ffffff;
+  --cdx-switch-knob-on: #ffffff;
+}
+.cdx-switch-root[data-state="checked"] {
+  background: var(--cdx-switch-track-on);
+}
+.cdx-switch-thumb {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cdx-switch-knob-off);
+  transform: translateX(0);
+  transition: transform 160ms ease;
+}
+.cdx-switch-root[data-state="checked"] .cdx-switch-thumb {
+  transform: translateX(20px);
+  background: var(--cdx-switch-knob-on);
+}
+.cdx-switch-root:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.cdx-switch-root[data-disabled] {
+  opacity: .42;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdx-switch-thumb { transition: none; }
+}

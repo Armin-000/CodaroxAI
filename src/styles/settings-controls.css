@@ -67,14 +67,6 @@
   cursor: pointer;
 }
 
-.settings-toggle-row input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  margin: 0;
-  accent-color: var(--text);
-}
-
 .settings-textarea-row textarea {
   width: min(440px, 100%);
   min-height: 105px;
@@ -556,12 +548,6 @@
       #d97706 14%,
       transparent
     );
-}
-
-.settings-split-row
-input[type="checkbox"]:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
 }
 
 .settings-mic-test-row {

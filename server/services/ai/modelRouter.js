@@ -118,7 +118,7 @@ function aggregateAutoFailure(failures) {
   };
 }
 
-async function routeAuto({ body, signal, origin, handlers, requestId }) {
+async function routeAuto({ body, signal, origin, handlers, requestId, providerTimeoutMs = 0 }) {
   const needsVision = requestHasVisualInput(body);
   const candidates = AUTO_ROUTE.filter((candidate) => {
     if (!providerConfigured(candidate.provider)) return false;
@@ -164,14 +164,37 @@ async function routeAuto({ body, signal, origin, handlers, requestId }) {
       `${providerLabel(candidate.provider)}/${modelConfig.upstreamModel}`
     );
 
-    const result = await runProvider({
-      provider: candidate.provider,
-      body,
-      modelConfig,
-      signal,
-      origin,
-      handlers,
-    });
+    handlers.onRouting?.({ provider: providerLabel(candidate.provider), model: modelConfig.upstreamModel });
+    // Per-provider deadline is enabled only for long-running presentation jobs.
+    // Regular chat requests keep their existing routing semantics.
+    const attemptController = providerTimeoutMs > 0 ? new AbortController() : null;
+    const onParentAbort = () => attemptController?.abort();
+    if (attemptController) {
+      if (signal?.aborted) attemptController.abort();
+      else signal?.addEventListener("abort", onParentAbort, { once: true });
+    }
+    const timeoutId = attemptController ? setTimeout(() => attemptController.abort(), providerTimeoutMs) : null;
+    let result;
+    try {
+      result = await runProvider({
+        provider: candidate.provider,
+        body,
+        modelConfig,
+        signal: attemptController?.signal || signal,
+        origin,
+        handlers,
+      });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (!attemptController?.signal.aborted) throw error;
+      result = { ok: false, status: 504, error: "AI provider exceeded its response deadline.", unavailable: true };
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      signal?.removeEventListener("abort", onParentAbort);
+    }
+    if (providerTimeoutMs > 0 && result.ok && (result.interrupted || !result.generatedText?.trim())) {
+      result = { ok: false, status: 502, error: "AI provider returned an incomplete outline.", unavailable: true };
+    }
 
     if (result.ok) {
       recordProviderSuccess(key);
@@ -202,7 +225,7 @@ async function routeAuto({ body, signal, origin, handlers, requestId }) {
   return aggregateAutoFailure(failures);
 }
 
-export async function routeChat({ body, signal, origin, handlers, requestId = "no-request-id" }) {
+export async function routeChat({ body, signal, origin, handlers, requestId = "no-request-id", providerTimeoutMs = 0 }) {
   const choice = selectedChoice(body);
   const requested = getModelConfig(choice);
   const language = croatianPolicy(body);
@@ -210,7 +233,7 @@ export async function routeChat({ body, signal, origin, handlers, requestId = "n
   let result;
 
   if (choice === "auto") {
-    result = await routeAuto({ body, signal, origin, handlers, requestId });
+    result = await routeAuto({ body, signal, origin, handlers, requestId, providerTimeoutMs });
     return result.ok ? finalize(result, language, handlers) : result;
   }
 
